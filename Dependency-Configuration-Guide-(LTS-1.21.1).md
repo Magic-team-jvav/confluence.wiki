@@ -1,128 +1,110 @@
-# Maven Configuration for Developers
+# Gradle Configuration for Developers
 
 ### Setting Up the Development Environment
-A tutorial on how to set up your development workspace to work with Confluence Magic mods and dependencies.
+This guide provides a comprehensive walkthrough for setting up your development workspace to work with **Magic Team** mods and their associated dependencies.
 
-### Set up your build script
+---
 
-### Add repositories
-
-First, add the repositories hosting the required dependencies by adding the following to your build script's repositories block:
+### 1. Configure Repositories
+Add the necessary Maven repositories to your `build.gradle` file. This ensures Gradle can locate the required artifacts. We recommend including the CurseMaven filter to optimize dependency resolution.
 
 ```gradle
 repositories {
+    // Curios API Repository
     maven {
-        name = "Illusive Soulworks maven"
-        url = "https://maven.theillusivec4.top/"
+        name = "Illusive Soulworks Maven"
+        url = "[https://maven.theillusivec4.top/](https://maven.theillusivec4.top/)"
     }
+    // Magic Team Official Releases
     maven {
-        name = "magicTeam MavenReleases"
-        url = "https://maven.confluence.ink/releases"
+        name = "MagicTeam Maven Releases"
+        url = "[https://maven.confluence.ink/releases](https://maven.confluence.ink/releases)"
     }
+    // Magic Team Development Snapshots
     maven {
-        name = "magicTeam MavenSnapshots"
-        url = "https://maven.confluence.ink/snapshots"
+        name = "MagicTeam Maven Snapshots"
+        url = "[https://maven.confluence.ink/snapshots](https://maven.confluence.ink/snapshots)"
     }
+    // CurseMaven (Required if fetching specific dependencies from CurseForge)
     maven {
-        url = "https://www.cursemaven.com"
+        url = "[https://www.cursemaven.com](https://www.cursemaven.com)"
         content {
             includeGroup "curse.maven"
         }
     }
 }
+
 ```
 
-### Add dependencies
+### 2. Add Core Dependencies
 
-Secondly, add the required dependencies to your build script's dependencies block:
+Add the core libraries to your `dependencies` block. We disable transitive dependencies for the main mod to prevent version conflicts and maintain a clean dependency tree.
 
 ```gradle
 dependencies {
+    // Core API dependency
     implementation "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+    
+    // Confluence Magic Library
     implementation "org.confluence.lib:Confluence-Magic-Lib:${confluence_lib_version}"
+
+    // Main Mod (Transitive dependencies disabled for manual control)
     implementation ("org.confluence.mod:ConfluenceOtherworld:${confluence_version}") {
         transitive = false
     }
 }
+
 ```
 
-### Additional Module Dependencies
+### 3. Add Submodule Dependencies
 
-If you need to use other submodules, you can add the following dependencies:
+Since `TerraCurio` and `TerraEntity` are submodules of `ConfluenceOtherworld`, use `compileOnly`. This allows you to use their APIs during development without duplicating them in the runtime environment.
 
 ```gradle
 dependencies {
-    // For modules from Confluence maven (uses existing magicTeam MavenReleases)
+    // Submodule APIs (Provided by ConfluenceOtherworld at runtime)
     compileOnly "org.confluence:TerraCurio:${terra_curio_version}"
-    
-    // For modules from CurseForge maven (requires the cursemaven repository)
-    compileOnly "curse.maven:terra-entity-1173196:6878178"
+    compileOnly "org.confluence:TerraEntity:${terra_entity_version}"
 }
+
 ```
 
-### Note
+---
+
+### 📝 Note
 
 **About repository sources:**
 
-- `TerraCurio` uses the existing `magicTeam MavenReleases` repository, so no additional repository configuration is needed
-- `curse.maven` dependencies require the CurseMaven repository to be added to your repositories block
-- The `content { includeGroup "curse.maven" }` configuration optimizes dependency resolution by limiting this repository to only serve curse.maven artifacts
+* `TerraCurio` & `TerraEntity` use the existing `magicTeam MavenReleases` repository.
+* `curse.maven` dependencies require the CurseMaven repository.
+* The `content { includeGroup "curse.maven" }` configuration optimizes resolution by limiting the repository to specific artifacts.
 
 **About transitive dependencies:**
 
-The `transitive = false` setting for ConfluenceOtherworld means that this dependency will not include its own dependencies automatically. This gives you more control over the dependency tree and can help avoid version conflicts.
+* The `transitive = false` setting for `ConfluenceOtherworld` means it won't pull its own dependencies automatically, giving you total control over the dependency tree.
 
-### Remember to regenerate the run configurations after changing the settings.
+---
 
-### Select versions
+### 4. Define Versions (gradle.properties)
 
-If you followed the steps above, `${curios_version}`, `${confluence_lib_version}`, and `${confluence_version}` should be defined so that they are replaced by the specific versions that you want to use. These properties can be set up by including mappings in the `gradle.properties` file located in the same directory as the `build.gradle` file.
-
-Please check the respective maven repositories or project pages for available versions.
-
-### Example in gradle.properties:
+Set up the version mappings in your `gradle.properties` file located in the same directory as your `build.gradle`:
 
 ```properties
-# Dependency versions
+# Dependency Versions
 curios_version=9.5.1+1.21.1
 confluence_lib_version=0.0.2f-SNAPSHOT
 confluence_version=1.2.0-beta-251102
 terra_curio_version=1.1.2
+terra_entity_version=1.2.0
+
 ```
 
-### Complete repositories and dependencies example:
+### ⚠️ Required Steps After Changes
 
-```gradle
-repositories {
-    maven {
-        name = "Illusive Soulworks maven"
-        url = "https://maven.theillusivec4.top/"
-    }
-    maven {
-        name = "magicTeam MavenReleases"
-        url = "https://maven.confluence.ink/releases"
-    }
-    maven {
-        name = "magicTeam MavenSnapshots"
-        url = "https://maven.confluence.ink/snapshots"
-    }
-    maven {
-        url = "https://www.cursemaven.com"
-        content {
-            includeGroup "curse.maven"
-        }
-    }
-}
+Whenever you modify these settings, you **must** perform the following:
 
-dependencies {
-    implementation "top.theillusivec4.curios:curios-neoforge:${curios_version}"
-    implementation "org.confluence.lib:Confluence-Magic-Lib:${confluence_lib_version}"
-    implementation ("org.confluence.mod:ConfluenceOtherworld:${confluence_version}") {
-        transitive = false
-    }
-    
-    // Additional module dependencies
-    compileOnly "org.confluence:TerraCurio:${terra_curio_version}"
-    compileOnly "curse.maven:terra-entity-1173196:6878178"
-}
+1. **Refresh Gradle**: Click the **"Reload All Gradle Projects"** icon in your IDE.
+2. **Regenerate Run Configurations**: Run the following command in your terminal to ensure the environment recognizes the new dependencies:
+* **IntelliJ**: `./gradlew genIntellijRuns`
+* **Eclipse**: `./gradlew genEclipseRuns`
 ```
