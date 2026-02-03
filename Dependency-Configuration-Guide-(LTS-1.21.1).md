@@ -38,7 +38,7 @@ repositories {
 
 ### 2. Add Core Dependencies
 
-Add the core libraries to your `dependencies` block. We disable transitive dependencies for the main mod to prevent version conflicts and maintain a clean dependency tree.
+Add the core libraries to your `dependencies` block. Note that we disable transitive dependencies for the main mod to prevent version conflicts and maintain a clean dependency tree.
 
 ```gradle
 dependencies {
@@ -58,7 +58,7 @@ dependencies {
 
 ### 3. Add Submodule Dependencies
 
-Since `TerraCurio` and `TerraEntity` are submodules of `ConfluenceOtherworld`, use `compileOnly`. This allows you to use their APIs during development without duplicating them in the runtime environment.
+Since `TerraCurio` and `TerraEntity` are submodules of `ConfluenceOtherworld`, you should use `compileOnly`. This allows you to use their APIs during development without duplicating them in the runtime environment.
 
 ```gradle
 dependencies {
@@ -87,7 +87,7 @@ dependencies {
 
 ### 4. Define Versions (gradle.properties)
 
-Set up the version mappings in your `gradle.properties` file located in the same directory as your `build.gradle`:
+Manage all version numbers in the `gradle.properties` file located in your project's root directory:
 
 ```properties
 # Dependency Versions
@@ -103,8 +103,7 @@ terra_entity_version=1.2.0
 
 Whenever you modify these settings, you **must** perform the following:
 
-1. **Refresh Gradle**: Click the **"Reload All Gradle Projects"** icon in your IDE.
-2. **Regenerate Run Configurations**: Run the following command in your terminal to ensure the environment recognizes the new dependencies:
+1. **Refresh Gradle**: Click the **"Reload All Gradle Projects"** icon in your IDE (IntelliJ/Eclipse).
+2. **Regenerate Run Configurations**: Run the following command in your terminal:
 * **IntelliJ**: `./gradlew genIntellijRuns`
 * **Eclipse**: `./gradlew genEclipseRuns`
-```
